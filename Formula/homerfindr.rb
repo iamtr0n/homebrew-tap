@@ -3,9 +3,7 @@ class Homerfindr < Formula
   homepage "https://github.com/iamtr0n/HomerFindr"
   url "https://github.com/iamtr0n/HomerFindr/archive/refs/heads/main.tar.gz"
   version "1.1.0"
-  # Update sha256 after pinning a release tag:
-  #   curl -sL https://github.com/iamtr0n/HomerFindr/archive/refs/heads/main.tar.gz | shasum -a 256
-  sha256 :no_check
+  sha256 "0e987774222f64fa5338537f8b214251182baf71a2a4deb29495ae8519c698ed"
 
   depends_on "node"
   depends_on "python@3.11"
