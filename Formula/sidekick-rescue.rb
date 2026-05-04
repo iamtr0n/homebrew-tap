@@ -3,7 +3,7 @@ class SidekickRescue < Formula
   homepage "https://github.com/iamtr0n/homebrew-tap"
   url "https://raw.githubusercontent.com/iamtr0n/homebrew-tap/main/scripts/sidekick_rescue.py"
   version "1.0.0"
-  sha256 "a0b9b2d4364ab16dc4383dcd22e8e4a3284700fab5ec1b0766cbf69c98b4e0b5"
+  sha256 "8e8933e9825adc0e30243d3fcc3e1dbd85ccebd0c31f363dff636e8ebae5a0b3"
 
   depends_on "python@3.12"
   depends_on "libusb"
