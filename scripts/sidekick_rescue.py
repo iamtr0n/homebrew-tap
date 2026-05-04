@@ -39,6 +39,79 @@ SIDEKICK_DEVICES = [
 OUTPUT_DIR = Path.home() / "sidekick-rescue-output"
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Sidekick 3 (Danger OS) — blind navigation sequences
+# These assume the device is powered on and sitting at the lock screen or home.
+# All navigation uses the physical keyboard + D-pad + trackball.
+# ──────────────────────────────────────────────────────────────────────────────
+SK3_STEPS = {
+    "unlock": {
+        "title": "Unlock the device (if lock code set)",
+        "note": "The Sidekick 3 lock screen shows a numeric keypad. Default lock code was 0000. Enter your 4-digit code using the number keys on the keyboard, then press the trackball/center button to confirm.",
+        "steps": [
+            "Make sure the screen is on — press the power button once if needed.",
+            "Type your 4-digit lock code on the keyboard (e.g. 0-0-0-0).",
+            "Press the trackball (center button) to confirm.",
+            "If the code is wrong, wait 3 seconds and try again — no wipe limit on SK3.",
+            "If you don't know the code, see the 'Reset Lock Code' section below.",
+        ],
+    },
+    "copy_to_sd": {
+        "title": "Copy all photos & media to SD card (blind)",
+        "note": "Navigate by feel using the D-pad and Jumplist key. The Jumplist key is the top-left hardware button (the one with the grid/arrow icon).",
+        "steps": [
+            "Press the JUMPLIST key (top-left button) to open the app menu.",
+            "Press D-pad DOWN 5 times to highlight 'Settings'.",
+            "Press the trackball (center) to open Settings.",
+            "Press D-pad DOWN 3 times to reach 'Memory Card'.",
+            "Press the trackball to open Memory Card settings.",
+            "Press D-pad DOWN once to highlight 'Copy All Photos to Card'.",
+            "Press the trackball to start the copy.",
+            "Wait ~60 seconds for the copy to complete (no feedback needed).",
+            "Power off the device, remove the SD card, read it in a card reader.",
+        ],
+    },
+    "reset_lock": {
+        "title": "Reset lock code via master reset (WIPES device — last resort)",
+        "note": "This erases all local data. Only do this if you only care about SD card content and have already run the copy-to-SD steps above, OR if you have no other way in.",
+        "steps": [
+            "Power the device OFF completely.",
+            "Hold ALT + MENU + BACK simultaneously.",
+            "While holding those three keys, press the power button.",
+            "Keep holding until you see a recovery menu (you will feel the screen activate).",
+            "Release all keys.",
+            "Press D-pad DOWN once to select 'Wipe data / factory reset'.",
+            "Press the trackball to confirm.",
+            "Wait ~2 minutes for the wipe to complete.",
+            "Device boots to setup screen — lock code is now cleared.",
+        ],
+    },
+    "tvout": {
+        "title": "Connect to a TV via the 3.5mm A/V output",
+        "note": "The Sidekick 3 headphone jack is a 4-pole TRRS connector that also outputs composite video. This lets you see the screen on any TV with a composite (yellow RCA) input.",
+        "steps": [
+            "Get a 3.5mm TRRS to 3-RCA cable (same type used for old camcorders).",
+            "Plug the 3.5mm end into the Sidekick 3 headphone jack.",
+            "Plug the YELLOW RCA plug into your TV's composite video input.",
+            "Set your TV to the correct composite input channel.",
+            "Power on the Sidekick — the screen output mirrors to the TV.",
+            "You can now see and navigate normally using the TV as your display.",
+            "Go to Settings → Memory Card → Copy All Photos to Card.",
+        ],
+    },
+    "passcode_bruteforce": {
+        "title": "Try all 4-digit PINs (0000–9999)",
+        "note": "The Sidekick 3 does NOT wipe after failed attempts. You can try all 10,000 combinations. The default factory PIN is 0000. Most common user PINs to try first are listed below.",
+        "steps": [
+            "Common PINs to try first: 0000, 1234, 1111, 2222, 0123, 9999, 1212, 6969, 1122, your birth year.",
+            "Enter PIN on the keyboard, press trackball to confirm.",
+            "If wrong, the screen will shake/flash — wait 3 seconds, try next.",
+            "If you still can't unlock after common PINs, use the TV-out method to see the screen clearly.",
+            "Brute force (all 10,000 combos) takes ~8 hours manually — TV-out is strongly recommended instead.",
+        ],
+    },
+}
+
+# ──────────────────────────────────────────────────────────────────────────────
 # USB / Device detection
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -330,6 +403,24 @@ HTML = r"""<!DOCTYPE html>
   .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);
            border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .guide-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .guide-tab{background:#21262d;border:1px solid var(--border);border-radius:6px;
+             padding:6px 12px;font-size:12px;cursor:pointer;color:var(--text)}
+  .guide-tab.active{background:var(--accent);color:#0d1117;border-color:var(--accent)}
+  .guide-panel{display:none}
+  .guide-panel.active{display:block}
+  .guide-note{background:#0d1117;border-left:3px solid var(--yellow);padding:10px 12px;
+              border-radius:0 4px 4px 0;margin-bottom:14px;font-size:12px;color:#e3b341;line-height:1.6}
+  .step-list{list-style:none;counter-reset:steps}
+  .step-list li{counter-increment:steps;display:flex;gap:12px;margin-bottom:10px;
+                font-size:13px;line-height:1.5;align-items:flex-start}
+  .step-list li::before{content:counter(steps);background:var(--accent);color:#0d1117;
+                         border-radius:50%;width:20px;height:20px;display:flex;align-items:center;
+                         justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+  .step-list li.done{opacity:.45;text-decoration:line-through}
+  .step-list li.done::before{background:var(--green)}
+  kbd{background:#21262d;border:1px solid var(--border);border-radius:3px;
+      padding:1px 5px;font-family:monospace;font-size:12px}
 </style>
 </head>
 <body>
@@ -340,7 +431,7 @@ HTML = r"""<!DOCTYPE html>
     <line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
   </svg>
   <h1>Sidekick Rescue</h1>
-  <span class="badge">v1.0.0</span>
+  <span class="badge">v1.1.0 · Sidekick 3</span>
 </header>
 
 <main>
@@ -386,6 +477,16 @@ HTML = r"""<!DOCTYPE html>
       For a live mirror, run: <code>scrcpy</code> in a terminal.
     </p>
     <img id="screenshot-img" src="" alt="screenshot">
+  </div>
+
+  <!-- Sidekick 3 Blind Navigation Guide -->
+  <div class="card" style="margin-bottom:16px">
+    <h2>Sidekick 3 — Blind Navigation Guide</h2>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:14px">
+      Step-by-step sequences for navigating the SK3 by feel. Click a step to mark it done.
+    </p>
+    <div class="guide-tabs" id="guide-tabs"></div>
+    <div id="guide-panels"></div>
   </div>
 
   <!-- File browser -->
@@ -520,7 +621,76 @@ async function refreshFiles() {
     </table>`;
 }
 
-document.addEventListener('DOMContentLoaded', refresh);
+// ── Blind Navigation Guide ──────────────────────────────────────────────────
+async function loadGuide() {
+  const data = await api('/api/sk3-guide');
+  const tabs = document.getElementById('guide-tabs');
+  const panels = document.getElementById('guide-panels');
+  if (!data.guides) return;
+
+  const keys = Object.keys(data.guides);
+  const labels = {
+    unlock:            '🔓 Unlock Device',
+    tvout:             '📺 TV-Out Setup',
+    copy_to_sd:        '💾 Copy to SD',
+    passcode_bruteforce:'🔑 Try PINs',
+    reset_lock:        '⚠️ Factory Reset',
+  };
+
+  // Load saved step progress from localStorage
+  const progress = JSON.parse(localStorage.getItem('sk3_progress') || '{}');
+
+  keys.forEach((key, i) => {
+    const g = data.guides[key];
+    const tab = document.createElement('button');
+    tab.className = 'guide-tab' + (i === 0 ? ' active' : '');
+    tab.textContent = labels[key] || g.title;
+    tab.onclick = () => {
+      document.querySelectorAll('.guide-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.guide-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + key).classList.add('active');
+    };
+    tabs.appendChild(tab);
+
+    const done = progress[key] || [];
+    const stepItems = g.steps.map((s, si) => {
+      const isDone = done.includes(si);
+      return `<li class="${isDone ? 'done' : ''}" onclick="toggleStep('${key}', ${si}, this)">${s}</li>`;
+    }).join('');
+
+    const panel = document.createElement('div');
+    panel.className = 'guide-panel' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + key;
+    panel.innerHTML = `
+      <div class="guide-note">${g.note}</div>
+      <ol class="step-list">${stepItems}</ol>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn secondary" style="font-size:12px" onclick="clearSteps('${key}')">
+          Reset checklist
+        </button>
+      </div>`;
+    panels.appendChild(panel);
+  });
+}
+
+function toggleStep(key, idx, el) {
+  el.classList.toggle('done');
+  const progress = JSON.parse(localStorage.getItem('sk3_progress') || '{}');
+  progress[key] = progress[key] || [];
+  const i = progress[key].indexOf(idx);
+  if (i === -1) progress[key].push(idx); else progress[key].splice(i, 1);
+  localStorage.setItem('sk3_progress', JSON.stringify(progress));
+}
+
+function clearSteps(key) {
+  const progress = JSON.parse(localStorage.getItem('sk3_progress') || '{}');
+  delete progress[key];
+  localStorage.setItem('sk3_progress', JSON.stringify(progress));
+  document.querySelectorAll(`#panel-${key} .step-list li`).forEach(li => li.classList.remove('done'));
+}
+
+document.addEventListener('DOMContentLoaded', () => { refresh(); loadGuide(); });
 </script>
 </body>
 </html>
@@ -637,6 +807,10 @@ def create_app(output_dir: Path):
         if not target.exists():
             return "Not found", 404
         return send_file(target, as_attachment=True)
+
+    @app.route("/api/sk3-guide")
+    def sk3_guide():
+        return jsonify(guides=SK3_STEPS)
 
     @app.route("/api/export-zip")
     def export_zip():
